@@ -3,16 +3,18 @@ description: Um package auxiliar para manter os componentes visuais globais de u
 homepage: https://www.github.com/leobidoous
 repository: https://www.github.com/leobidoous/base_style_sheet
 issue_tracker: https://www.github.com/leobidoous/base_style_sheet/issues
-version: 1.8.3
+version: 1.8.4
 
 environment:
   sdk: ^3.10.7
 
+# Sem material_ui: shimmer 4, cached_network_image 4 e syncfusion 35.2
+# dependem dele, e a migração ainda não foi feita.
 dependencies:
   flutter:
     sdk: flutter
 
-  shimmer: ^4.0.0
+  shimmer: ^3.0.0
   flutter_svg: ^2.6.0
   file_picker: ^13.6.3
   photo_view: ^0.15.0
@@ -21,14 +23,16 @@ dependencies:
   auto_size_text: ^3.0.0
   webview_flutter: ^4.14.1
   flutter_cache_manager: ^3.5.0
-  cached_network_image: ^4.1.1
+  cached_network_image: ^3.4.1
   webview_flutter_web: ^0.2.3+4
-  syncfusion_flutter_pdf: ^35.2.17
+  syncfusion_flutter_pdf: 35.1.43
   webview_flutter_android: ^4.13.0
   custom_refresh_indicator: ^4.1.0
   webview_flutter_wkwebview: ^3.27.2
-  syncfusion_flutter_pdfviewer: ^35.2.17
-  cached_network_image_platform_interface: ^5.0.4
+  syncfusion_flutter_pdfviewer: 35.1.43
+  syncfusion_flutter_core: 35.1.43
+  syncfusion_flutter_signaturepad: 35.1.43
+  cached_network_image_platform_interface: ^4.1.1
 
 dev_dependencies:
   flutter_test:

@@ -37,6 +37,10 @@ class _PagedListConfig<T> {
   bool initWithRequest;
   List<T> lastItems = List.empty(growable: true);
 
+  /// Ao menos uma busca terminou com sucesso desde o último [reset]. Antes
+  /// disso, [lastItems] vazio não significa que a lista acabou.
+  bool hasFetched = false;
+
   late final int _pageKey;
   late final int _pageSize;
   late final int _firstPageKey;
@@ -46,13 +50,15 @@ class _PagedListConfig<T> {
   late final bool _preventNewFetch;
   late final bool _initWithRequest;
 
-  bool get isLastFetch {
-    return lastItems.isNotEmpty && lastItems.length < pageSize ||
-        lastItems.isEmpty && pageKey > firstPageKey;
-  }
+  /// A última página veio menor que [pageSize] (inclusive vazia, mesmo na
+  /// primeira página): não há mais itens a buscar. Sem tratar a primeira
+  /// página vazia, um scroll pelo `parentScrollController` disparava uma
+  /// nova requisição só para descobrir que a lista estava vazia.
+  bool get isLastFetch => hasFetched && lastItems.length < pageSize;
 
   void reset() {
     lastItems.clear();
+    hasFetched = false;
     pageKey = _pageKey;
     pageSize = _pageSize;
     firstPageKey = _firstPageKey;
@@ -284,6 +290,7 @@ class PagedListController<E, S> extends ValueNotifier<List<S>> {
       final value = await _fetchItems(pageKey: pageKey, pageSize: pageSize);
       if (isStale()) return;
       config.lastItems = value;
+      config.hasFetched = true;
       if (value.isNotEmpty) {
         await Future.delayed(Durations.medium1);
         if (isStale()) return;
