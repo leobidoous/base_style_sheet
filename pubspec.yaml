@@ -3,7 +3,7 @@ description: Um package auxiliar para manter os componentes visuais globais de u
 homepage: https://www.github.com/leobidoous
 repository: https://www.github.com/leobidoous/base_style_sheet
 issue_tracker: https://www.github.com/leobidoous/base_style_sheet/issues
-version: 1.8.4
+version: 1.8.5
 
 environment:
   sdk: ^3.10.7
@@ -29,10 +29,8 @@ dependencies:
   webview_flutter_android: ^4.13.0
   custom_refresh_indicator: ^4.1.0
   webview_flutter_wkwebview: ^3.27.2
-  syncfusion_flutter_pdfviewer: 35.1.43
   syncfusion_flutter_core: 35.1.43
-  syncfusion_flutter_signaturepad: 35.1.43
-  cached_network_image_platform_interface: ^4.1.1
+  syncfusion_flutter_pdfviewer: 35.1.43
 
 dev_dependencies:
   flutter_test:
