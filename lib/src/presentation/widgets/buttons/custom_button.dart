@@ -328,7 +328,20 @@ class CustomButton extends StatefulWidget {
   }
 
   static Color? _color(BuildContext context, ButtonType type) {
-    if (context.isDarkMode) return context.colorScheme.onSurface;
+    if (context.isDarkMode) {
+      // Botões com fundo preenchido usam a cor "on" do próprio fundo
+      // (ex.: texto escuro sobre o lima); os demais, onSurface.
+      switch (type) {
+        case .primary:
+          return context.colorScheme.onPrimary;
+        case .secondary:
+          return context.colorScheme.onSecondary;
+        case .tertiary:
+          return context.colorScheme.onTertiary;
+        default:
+          return context.colorScheme.onSurface;
+      }
+    }
     switch (type) {
       case .background:
         return context.colorScheme.primary;

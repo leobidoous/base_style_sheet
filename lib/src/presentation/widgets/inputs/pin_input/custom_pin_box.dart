@@ -32,7 +32,10 @@ class _PinBox extends StatelessWidget {
     final style = context.textTheme.bodyLarge?.copyWith(
       fontSize: fontSize,
       fontWeight: context.textTheme.fontWeightMedium,
-      color: const Color(0xFF4E4B59),
+      // No dark o cinza fixo some no fundo escuro: usa a cor do texto.
+      color: context.theme.brightness == Brightness.dark
+          ? context.colorScheme.onSurface
+          : const Color(0xFF4E4B59),
     );
 
     final Widget content;

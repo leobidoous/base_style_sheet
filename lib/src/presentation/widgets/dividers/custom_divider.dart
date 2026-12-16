@@ -20,7 +20,11 @@ class CustomDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Divider(
       height: height != null ? height! * 2 : Spacing.sm.value,
-      color: color ?? Colors.grey.shade300,
+      color:
+          color ??
+          (Theme.of(context).brightness == .dark
+              ? Theme.of(context).dividerColor
+              : Colors.grey.shade300),
       thickness: thickness,
     );
   }

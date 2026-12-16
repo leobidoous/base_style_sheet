@@ -1,3 +1,9 @@
+## 1.8.6
+
+* Dark mode: `CustomButton` uses a readable foreground per button type in dark; `CustomAppBar` uses dark text/icons when the background is the primary color in dark
+* `CustomShimmer`: optional `baseColor` and `highlightColor`; light defaults unchanged
+* `CustomDivider`, `InAppNotificationBanner` and `CustomPinBox`: dark-mode colors (light unchanged)
+
 ## 1.8.0
 
 * `CustomPinField` rewritten on top of `CustomInputField`, dropping the `pinput` dependency. Same public API; a single hidden input drives the boxes, so typing, paste, SMS one-time-code autofill and backspace behave like a regular field

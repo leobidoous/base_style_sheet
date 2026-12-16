@@ -228,6 +228,15 @@ class _CustomAppBarState extends State<CustomAppBar>
     );
   }
 
+  /// No dark, barras com fundo `primary` (lima) precisam de texto/ícone
+  /// escuros; o padrão do tema dark é branco (contraste 1.66).
+  Color? get _onBrandBar {
+    final isDark = context.theme.brightness == Brightness.dark;
+    final bg = widget.backgroundColor;
+    if (!isDark || bg == null || bg != context.colorScheme.primary) return null;
+    return const Color(0xFF1A1A1A);
+  }
+
   Widget get _appBar {
     return AppBar(
       elevation: 0,
@@ -260,7 +269,7 @@ class _CustomAppBarState extends State<CustomAppBar>
               style: context.textTheme.titleMedium?.copyWith(
                 fontFamily: context.textTheme.secodaryFontFamily,
                 fontWeight: context.textTheme.fontWeightMedium,
-                color: widget.titleColor,
+                color: widget.titleColor ?? _onBrandBar,
               ),
             ),
       ),
@@ -296,6 +305,7 @@ class _CustomAppBarState extends State<CustomAppBar>
                       Icon(
                         Icons.chevron_left_rounded,
                         size: AppFontSize.iconButton.value,
+                        color: _onBrandBar,
                       ),
                 ),
               ),

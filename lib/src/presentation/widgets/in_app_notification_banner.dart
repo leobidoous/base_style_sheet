@@ -117,6 +117,11 @@ class _InAppNotificationBannerViewState
     super.dispose();
   }
 
+  bool get _isDark => context.theme.brightness == Brightness.dark;
+
+  Color get _onBanner =>
+      _isDark ? context.colorScheme.onSurface : context.colorScheme.surface;
+
   @override
   Widget build(BuildContext context) {
     return Positioned(
@@ -139,7 +144,11 @@ class _InAppNotificationBannerViewState
             child: CustomCard(
               shaddow: [],
               padding: .all(Spacing.sm.value),
-              color: context.textTheme.bodyMedium?.color,
+              // Light: banner invertido (escuro). Dark: cinza elevado, em vez
+              // de uma faixa branca.
+              color: _isDark
+                  ? const Color(0xFF2C2C2E)
+                  : context.textTheme.bodyMedium?.color,
               borderRadius: context.theme.borderRadiusNone,
               child: SafeArea(
                 bottom: false,
@@ -157,7 +166,7 @@ class _InAppNotificationBannerViewState
                             overflow: .ellipsis,
                             style: context.textTheme.bodyMedium?.copyWith(
                               fontWeight: AppFontWeight.bold.value,
-                              color: context.colorScheme.surface,
+                              color: _onBanner,
                             ),
                           ),
                         ),
@@ -167,7 +176,7 @@ class _InAppNotificationBannerViewState
                             heightType: .small,
                             icon: Icons.close_rounded,
                             onPressed: widget.onDismiss,
-                            iconColor: context.colorScheme.surface,
+                            iconColor: _onBanner,
                           ),
                       ],
                     ),
@@ -178,7 +187,7 @@ class _InAppNotificationBannerViewState
                         maxLines: 2,
                         overflow: .ellipsis,
                         style: context.textTheme.labelMedium?.copyWith(
-                          color: context.colorScheme.surface,
+                          color: _onBanner,
                         ),
                       ),
                     ],
