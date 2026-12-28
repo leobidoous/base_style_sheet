@@ -15,9 +15,6 @@ import '../input_label.dart';
 part 'custom_pin_box.dart';
 part 'custom_pin_hidden_input.dart';
 
-/// Campo de código (PIN/OTP) em caixas sobre um [EditableText] invisível.
-/// Valida ao completar/submit/`Form.validate()`, nunca a cada tecla.
-/// [hintText]: um caractere por caixa (`'123456'`) ou um repetido (`'0'`).
 class CustomPinField extends StatefulWidget {
   const CustomPinField({
     super.key,
@@ -73,7 +70,6 @@ class CustomPinField extends StatefulWidget {
   final TextEditingController? controller;
   final Function(String input)? onComplete;
 
-  /// `disabled` não valida ao completar (nunca valida a cada tecla).
   final AutovalidateMode? autovalidateMode;
   final Function(String? input)? onChanged;
   final TextCapitalization textCapitalization;
@@ -122,10 +118,21 @@ class _CustomPinFieldState extends State<CustomPinField>
     _controller =
         widget.controller ?? TextEditingController(text: widget.initialValue);
     _focusNode = widget.focusNode ?? FocusNode();
-    _cursor = AnimationController(vsync: this, duration: Durations.long4)
-      ..repeat(reverse: true);
+    _cursor = AnimationController(vsync: this);
     _controller.addListener(_onControllerChanged);
     _focusNode.addListener(_refresh);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final period = context.isDarkMode
+        ? Durations.long4
+        : const Duration(milliseconds: 450);
+    if (_cursor.duration != period) {
+      _cursor.duration = period;
+      _cursor.repeat(reverse: true);
+    }
   }
 
   @override
@@ -153,7 +160,6 @@ class _CustomPinFieldState extends State<CustomPinField>
     if (mounted) setState(() {});
   }
 
-  /// O cursor fica sempre no fim: as caixas são preenchidas em ordem.
   void _onControllerChanged() {
     final end = _controller.text.length;
     final selection = _controller.selection;
@@ -192,7 +198,6 @@ class _CustomPinFieldState extends State<CustomPinField>
     return error;
   }
 
-  /// Chamado só pelo `Form.validate()` (o input interno não autovalida).
   String? _formValidator(String? input) {
     final error = _run(input);
     if (error != _validationError) {
@@ -222,14 +227,17 @@ class _CustomPinFieldState extends State<CustomPinField>
             Spacing.xxs.vertical,
           ],
           Opacity(
-            opacity: widget.isEnabled ? 1 : .5,
+            opacity: widget.isEnabled ? 1 : context.disabledOpacity,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final gap = widget.spacing.value;
                 final count = widget.maxLength;
-                // Quadradas; encolhem se faltar largura, com o mesmo espaço.
+
                 final size = math.min(
-                  _height,
+                  !context.isDarkMode &&
+                          widget.heightType == InputHeightType.medium
+                      ? const Spacing(7).value
+                      : _height,
                   (constraints.maxWidth - gap * (count - 1)) / count,
                 );
                 return SizedBox(
@@ -242,7 +250,9 @@ class _CustomPinFieldState extends State<CustomPinField>
                           behavior: .opaque,
                           onTap: widget.isEnabled ? _requestFocus : null,
                           child: Row(
-                            mainAxisAlignment: .center,
+                            mainAxisAlignment: context.isDarkMode
+                                ? .center
+                                : .spaceBetween,
                             spacing: gap,
                             children: List.generate(
                               count,

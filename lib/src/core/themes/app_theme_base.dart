@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'responsive/responsive_extension.dart';
 
 class AppThemeBase {
+  static Color get divider => Colors.grey.shade300;
+  static const Color inputBorder = Colors.grey;
   static const int designScreenWidth = 430;
   static const int designScreenHeight = 932;
 

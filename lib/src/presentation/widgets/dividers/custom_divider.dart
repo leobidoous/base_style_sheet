@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/themes/app_theme_base.dart';
 import '../../../core/themes/spacing/spacing.dart';
 
 class CustomDivider extends StatelessWidget {
@@ -24,7 +25,7 @@ class CustomDivider extends StatelessWidget {
           color ??
           (Theme.of(context).brightness == .dark
               ? Theme.of(context).dividerColor
-              : Colors.grey.shade300),
+              : AppThemeBase.divider),
       thickness: thickness,
     );
   }

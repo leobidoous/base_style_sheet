@@ -11,7 +11,9 @@ class ExpansionShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomCard(
       padding: .all(const Spacing(3).value),
-      color: Colors.grey.withValues(alpha: .1),
+      color: (Theme.of(context).brightness == Brightness.light
+          ? Colors.grey.withValues(alpha: .1)
+          : Theme.of(context).colorScheme.surfaceContainerLow),
       child: Row(
         children: [
           CustomShimmer(

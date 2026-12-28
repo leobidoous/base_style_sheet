@@ -215,8 +215,11 @@ class _CustomAppBarState extends State<CustomAppBar>
                 builder: (context, child) {
                   return LinearProgressIndicator(
                     borderRadius: context.theme.borderRadiusMD,
-                    backgroundColor: Colors.grey.shade300,
-                    color: context.colorScheme.primary,
+                    backgroundColor:
+                        (Theme.of(context).brightness == Brightness.light
+                        ? Colors.grey.shade300
+                        : context.colorScheme.surfaceContainerHighest),
+                    color: context.actionForeground,
                     value: _progressAnimation.value,
                     minHeight: 2,
                   );
@@ -228,13 +231,11 @@ class _CustomAppBarState extends State<CustomAppBar>
     );
   }
 
-  /// No dark, barras com fundo `primary` (lima) precisam de texto/ícone
-  /// escuros; o padrão do tema dark é branco (contraste 1.66).
   Color? get _onBrandBar {
     final isDark = context.theme.brightness == Brightness.dark;
     final bg = widget.backgroundColor;
     if (!isDark || bg == null || bg != context.colorScheme.primary) return null;
-    return const Color(0xFF1A1A1A);
+    return context.colorScheme.onPrimary;
   }
 
   Widget get _appBar {

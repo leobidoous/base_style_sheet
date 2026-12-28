@@ -103,7 +103,7 @@ class _CustomLoadingState extends State<CustomLoading>
                       child: _circle(
                         1.0 - scale.value.abs(),
                         0,
-                        widget.primaryColor ?? context.colorScheme.primary,
+                        widget.primaryColor ?? context.actionForeground,
                       ),
                     ),
                     Positioned(

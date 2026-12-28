@@ -290,7 +290,7 @@ class _PagedTableViewState<E, S> extends State<PagedTableView<E, S>> {
                       header: Icon(
                         Icons.screen_search_desktop_outlined,
                         size: AppFontSize.iconButton.value * 3,
-                        color: context.colorScheme.primary,
+                        color: context.actionForeground,
                       ),
                       message: 'Nenhum item encontrado.',
                       onPressed: () {
@@ -364,7 +364,7 @@ class _PagedTableViewState<E, S> extends State<PagedTableView<E, S>> {
             .iOS => null,
             _ => 10,
           },
-          thumbColor: context.colorScheme.primary,
+          thumbColor: context.actionForeground,
           radius: context.theme.borderRadiusXLG.bottomLeft,
           child: CustomScrollContent(
             scrollDirection: .horizontal,

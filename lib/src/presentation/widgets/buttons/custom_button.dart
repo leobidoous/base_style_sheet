@@ -51,7 +51,9 @@ class CustomButton extends StatefulWidget {
       heightType: heightType,
       borderColor: borderColor,
       borderRadius: borderRadius,
+      loadingFontSize: textStyle?.fontSize,
       loadingPrimaryColor: loadingPrimaryColor,
+      loadingForeground: textStyle?.color ?? textColor,
       loadingSecondaryColor: loadingSecondaryColor,
       padding: padding ?? .symmetric(horizontal: Spacing.xs.value),
       child: _textValue(
@@ -94,6 +96,7 @@ class CustomButton extends StatefulWidget {
       borderColor: borderColor,
       borderRadius: borderRadius,
       loadingPrimaryColor: loadingPrimaryColor,
+      loadingForeground: iconColor,
       loadingSecondaryColor: loadingSecondaryColor,
       padding: padding ?? .symmetric(horizontal: Spacing.xs.value),
       child: isLoading
@@ -177,7 +180,9 @@ class CustomButton extends StatefulWidget {
       padding: padding ?? .symmetric(horizontal: Spacing.xs.value),
       color: color,
       isSafe: isSafe,
+      loadingFontSize: textStyle?.fontSize,
       loadingPrimaryColor: loadingPrimaryColor,
+      loadingForeground: textStyle?.color ?? textColor,
       loadingSecondaryColor: loadingSecondaryColor,
       child: Row(
         mainAxisSize: .min,
@@ -237,7 +242,9 @@ class CustomButton extends StatefulWidget {
       heightType: heightType,
       borderColor: borderColor,
       borderRadius: borderRadius,
+      loadingFontSize: textStyle?.fontSize,
       loadingPrimaryColor: loadingPrimaryColor,
+      loadingForeground: textStyle?.color ?? textColor,
       loadingSecondaryColor: loadingSecondaryColor,
       padding: padding ?? .symmetric(horizontal: Spacing.xs.value),
       child: Row(
@@ -279,6 +286,8 @@ class CustomButton extends StatefulWidget {
     this.isEnabled = true,
     this.isLoading = false,
     required this.onPressed,
+    this.loadingFontSize,
+    this.loadingForeground,
     this.loadingPrimaryColor,
     this.heightType = .normal,
     this.loadingSecondaryColor,
@@ -298,6 +307,8 @@ class CustomButton extends StatefulWidget {
   final Alignment? alignment;
   final Function()? onPressed;
   final Decoration? decoration;
+  final double? loadingFontSize;
+  final Color? loadingForeground;
   final Color? loadingPrimaryColor;
   final BorderRadius? borderRadius;
   final ButtonHeightType heightType;
@@ -328,23 +339,9 @@ class CustomButton extends StatefulWidget {
   }
 
   static Color? _color(BuildContext context, ButtonType type) {
-    if (context.isDarkMode) {
-      // Botões com fundo preenchido usam a cor "on" do próprio fundo
-      // (ex.: texto escuro sobre o lima); os demais, onSurface.
-      switch (type) {
-        case .primary:
-          return context.colorScheme.onPrimary;
-        case .secondary:
-          return context.colorScheme.onSecondary;
-        case .tertiary:
-          return context.colorScheme.onTertiary;
-        default:
-          return context.colorScheme.onSurface;
-      }
-    }
     switch (type) {
       case .background:
-        return context.colorScheme.primary;
+        return context.actionForeground;
       case .secondary:
         return context.colorScheme.onSecondary;
       case .tertiary:
@@ -400,7 +397,49 @@ class CustomButton extends StatefulWidget {
   }
 }
 
-class _CustomButtonState extends State<CustomButton> {
+class _CustomButtonState extends State<CustomButton>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+  late final _motion = _controller.drive(CurveTween(curve: Curves.easeInOut));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncMotion();
+  }
+
+  @override
+  void didUpdateWidget(CustomButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isLoading != widget.isLoading) _syncMotion();
+  }
+
+  bool get _useAnimatedIndicator => context.isDarkMode;
+
+  void _syncMotion() {
+    if (!widget.isLoading || !_useAnimatedIndicator) {
+      if (_hasLoaded) _controller.reset();
+      return;
+    }
+    _hasLoaded = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = .5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  bool _hasLoaded = false;
+
+  @override
+  void dispose() {
+    if (_hasLoaded) _controller.dispose();
+    super.dispose();
+  }
+
   Size get _minimumSize {
     switch (widget.heightType) {
       case .medium:
@@ -432,11 +471,11 @@ class _CustomButtonState extends State<CustomButton> {
 
     switch (widget.type) {
       case .primary:
-        return context.colorScheme.primary;
+        return context.actionForeground;
       case .secondary:
         return context.colorScheme.secondary;
       case .background:
-        return context.colorScheme.primary;
+        return context.actionForeground;
       case .tertiary:
         return context.colorScheme.tertiary;
       case .noShape:
@@ -446,79 +485,32 @@ class _CustomButtonState extends State<CustomButton> {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: !widget.isEnabled ? 0.5 : 1,
-      child: AbsorbPointer(
-        absorbing: widget.isLoading || !widget.isEnabled,
-        child: ElevatedButton(
-          onPressed: widget.onPressed,
-          style: ButtonStyle(
-            backgroundBuilder: (context, states, child) {
-              return DecoratedBox(
-                decoration: widget.decoration ?? BoxDecoration(),
-                child: child ?? SizedBox(),
-              );
-            },
-            shape: .all(
-              RoundedRectangleBorder(
-                borderRadius: .only(
-                  topLeft: (widget.borderRadius ?? context.theme.borderRadiusNM)
-                      .topLeft,
-                  topRight:
-                      (widget.borderRadius ?? context.theme.borderRadiusNM)
-                          .topRight,
-                  bottomLeft: widget.isSafe
-                      ? .zero
-                      : (widget.borderRadius ?? context.theme.borderRadiusNM)
-                            .bottomLeft,
-                  bottomRight: widget.isSafe
-                      ? .zero
-                      : (widget.borderRadius ?? context.theme.borderRadiusNM)
-                            .bottomRight,
-                ),
-              ),
-            ),
-            side: .all(BorderSide(color: _borderColor, width: .5)),
-            elevation: .all(0),
-            visualDensity: .compact,
-            tapTargetSize: .shrinkWrap,
-            padding: .all(widget.padding),
-            minimumSize: .all(_minimumSize),
-            overlayColor: .all(_surfaceTintColor),
-            shadowColor: .all(Colors.transparent),
-            backgroundColor: .all(_backgroundColor),
-            surfaceTintColor: .all(_surfaceTintColor),
-          ),
-          clipBehavior: .antiAliasWithSaveLayer,
-          child: SafeArea(
-            top: false,
-            left: false,
-            right: false,
-            bottom: widget.isSafe,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: _minimumSize.height,
-                minWidth: _minimumSize.width,
-              ),
-              child: widget.alignment == null
-                  ? _child
-                  : Align(alignment: widget.alignment!, child: _child),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  AnimatedSwitcher get _child {
-    return AnimatedSwitcher(
+    final loading = widget.isLoading;
+    final corners = widget.borderRadius ?? context.theme.borderRadiusNM;
+    final radius = widget.isSafe
+        ? BorderRadius.only(
+            topLeft: corners.topLeft,
+            topRight: corners.topRight,
+          )
+        : corners;
+    final childStyle = switch (widget.child) {
+      Text(:final style) => style,
+      _ => null,
+    };
+    final ink =
+        widget.loadingPrimaryColor ??
+        widget.loadingForeground ??
+        childStyle?.color ??
+        CustomButton._color(context, widget.type) ??
+        context.colorScheme.onSurface;
+    final content = AnimatedSwitcher(
       duration: Durations.long2,
       child: Row(
         mainAxisSize: .min,
         spacing: Spacing.xs.value,
         children: [
           if (widget.child is! _EmptyChild) Flexible(child: widget.child),
-          if (widget.isLoading)
+          if (loading && !_useAnimatedIndicator)
             DecoratedBox(
               decoration: BoxDecoration(
                 color: _surfaceTintColor,
@@ -533,8 +525,86 @@ class _CustomButtonState extends State<CustomButton> {
                   width: const Spacing(1).value,
                 ),
               ),
+            )
+          else if (loading)
+            SizedBox.square(
+              dimension: Spacing.md.value,
+              child: Center(
+                child: _ButtonIndicator(
+                  ink: ink,
+                  track: widget.loadingSecondaryColor,
+                  motion: _motion,
+                  fontSize:
+                      widget.loadingFontSize ??
+                      childStyle?.fontSize ??
+                      CustomButton._fontSize(.normal),
+                ),
+              ),
             ),
         ],
+      ),
+    );
+    return Semantics(
+      container: loading,
+      button: loading ? true : null,
+      enabled: loading ? false : null,
+      liveRegion: loading,
+      excludeSemantics: loading,
+      label: loading ? 'Carregando' : null,
+      child: Opacity(
+        opacity: widget.isEnabled || (loading && _useAnimatedIndicator)
+            ? 1
+            : context.disabledOpacity,
+        child: AbsorbPointer(
+          absorbing: widget.isLoading || !widget.isEnabled,
+          child: ElevatedButton(
+            onPressed: !loading
+                ? widget.onPressed
+                : context.isDarkMode || widget.onPressed == null
+                ? null
+                : () {},
+            style: ButtonStyle(
+              backgroundBuilder: (context, states, child) {
+                return DecoratedBox(
+                  decoration: widget.decoration ?? BoxDecoration(),
+                  child: child,
+                );
+              },
+              shape: .all(RoundedRectangleBorder(borderRadius: radius)),
+              side: .all(
+                BorderSide(
+                  color: _borderColor,
+                  width: context.brandTheme == null ? .5 : 1,
+                ),
+              ),
+              elevation: .all(0),
+              visualDensity: .compact,
+              tapTargetSize: .shrinkWrap,
+              padding: .all(widget.padding),
+              minimumSize: .all(_minimumSize),
+              overlayColor: .all(_surfaceTintColor),
+              shadowColor: .all(Colors.transparent),
+              backgroundColor: .all(_backgroundColor),
+              surfaceTintColor: .all(_surfaceTintColor),
+            ),
+            clipBehavior: .antiAliasWithSaveLayer,
+            child: SafeArea(
+              top: false,
+              left: false,
+              right: false,
+              bottom: widget.isSafe,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: _minimumSize.height,
+                  minWidth: _minimumSize.width,
+                ),
+                child: widget.alignment == null
+                    ? content
+                    : Align(alignment: widget.alignment!, child: content),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -553,5 +623,39 @@ class _CustomButtonState extends State<CustomButton> {
       case .tertiary:
         return context.colorScheme.tertiary;
     }
+  }
+}
+
+class _ButtonIndicator extends StatelessWidget {
+  const _ButtonIndicator({
+    required this.ink,
+    required this.track,
+    required this.motion,
+    required this.fontSize,
+  });
+
+  final Color ink;
+  final Color? track;
+  final Animation<double> motion;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final diameter = MediaQuery.textScalerOf(
+      context,
+    ).scale(fontSize).clamp(0.0, Spacing.md.value - Spacing.xxxs.value);
+    return RotationTransition(
+      turns: motion,
+      child: SizedBox.square(
+        dimension: diameter,
+        child: CircularProgressIndicator(
+          value: .72,
+          strokeWidth: Spacing.xxxs.value,
+          strokeCap: .round,
+          color: ink,
+          backgroundColor: track ?? Colors.transparent,
+        ),
+      ),
+    );
   }
 }

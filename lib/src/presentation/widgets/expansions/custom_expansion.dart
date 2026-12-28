@@ -129,7 +129,7 @@ class CustomExpansionState<T> extends State<CustomExpansion<T>>
     return Semantics(
       button: true,
       child: Opacity(
-        opacity: widget.isEnabled ? 1 : .5,
+        opacity: widget.isEnabled ? 1 : context.disabledOpacity,
         child: AbsorbPointer(
           absorbing: !widget.isEnabled,
           child: AnimatedBuilder(

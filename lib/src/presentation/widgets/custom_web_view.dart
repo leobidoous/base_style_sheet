@@ -128,8 +128,6 @@ class CustomWebViewState extends State<CustomWebView> {
         permissionRequest.grant();
       });
 
-      // Habilita o <input type="file"> no Android. Sem este handler o seletor
-      // de arquivos não abre (no iOS/WKWebView funciona nativamente).
       androidController.setOnShowFileSelector(_androidFilePicker);
     }
 
@@ -137,8 +135,6 @@ class CustomWebViewState extends State<CustomWebView> {
     webViewController = controller;
   }
 
-  /// Abre o seletor de arquivos nativo do Android quando a página web
-  /// dispara um `<input type="file">` e retorna os URIs selecionados.
   Future<List<String>> _androidFilePicker(FileSelectorParams params) async {
     try {
       final files = await _filePickerController.pickFile(
@@ -170,7 +166,7 @@ class CustomWebViewState extends State<CustomWebView> {
         builder: (context) {
           if (isLoading) {
             return Center(
-              child: CustomLoading(primaryColor: context.colorScheme.primary),
+              child: CustomLoading(primaryColor: context.actionForeground),
             );
           } else if (hasError) {
             return Center(

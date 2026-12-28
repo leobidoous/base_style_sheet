@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/themes/app_theme_base.dart';
 import '../../core/themes/spacing/spacing.dart';
 import '../extensions/build_context_extensions.dart';
 
@@ -30,7 +31,7 @@ class CustomRadioTile<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: isEnabled ? 1 : .5,
+      opacity: isEnabled ? 1 : context.disabledOpacity,
       child: Semantics(
         button: true,
         child: InkWell(
@@ -63,11 +64,16 @@ class CustomRadioTile<T> extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         shape: .circle,
+        color: isSelected && context.isDarkMode
+            ? context.colorScheme.primary
+            : null,
         border: .all(
           width: 1,
           color: isSelected
-              ? context.colorScheme.primary
-              : Colors.grey.shade300,
+              ? context.actionForeground
+              : context.isDarkMode
+              ? context.colorScheme.outline
+              : AppThemeBase.divider,
         ),
       ),
       height: const Spacing(2.75).value,
@@ -77,7 +83,9 @@ class CustomRadioTile<T> extends StatelessWidget {
         decoration: BoxDecoration(
           shape: .circle,
           color: isSelected
-              ? context.colorScheme.primary
+              ? context.isDarkMode
+                    ? context.colorScheme.onPrimary
+                    : context.actionForeground
               : context.colorScheme.surface,
         ),
       ),

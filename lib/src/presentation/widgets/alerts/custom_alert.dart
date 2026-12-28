@@ -81,7 +81,7 @@ class CustomAlert extends StatelessWidget {
             child: Icon(
               iconData,
               size: AppFontSize.iconButton.value,
-              color: iconColor ?? context.colorScheme.primary,
+              color: iconColor ?? context.primaryForeground,
             ),
           ),
         ),

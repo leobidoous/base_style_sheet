@@ -26,7 +26,7 @@ class CustomDialog {
       context: context,
       barrierDismissible: false,
       useRootNavigator: useRootNavigator,
-      barrierColor: Colors.black.withValues(alpha: 0.8),
+      barrierColor: context.colorScheme.scrim.withValues(alpha: 0.8),
       transitionDuration: const Duration(milliseconds: 250),
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       routeSettings: RouteSettings(name: routeName ?? '/${child.runtimeType}/'),
@@ -104,7 +104,10 @@ class _CustomDialogState extends State<_CustomDialog> {
 
   BoxDecoration get _decoration => BoxDecoration(
     borderRadius: context.theme.borderRadiusMD,
-    color: widget.backgroundColor ?? context.colorScheme.surface,
+    color:
+        widget.backgroundColor ??
+        context.brandTheme?.card ??
+        context.colorScheme.surface,
     boxShadow: [
       BoxShadow(
         blurRadius: 5,

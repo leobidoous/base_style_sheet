@@ -6,6 +6,13 @@ import '../../../base_style_sheet.dart';
 enum SnackBarType { info, success, error }
 
 class CustomSnackBar {
+  static (Color, Color) _colors(ColorScheme colors, SnackBarType type) =>
+      switch (type) {
+        .info => (colors.inverseSurface, colors.onInverseSurface),
+        .error => (colors.error, colors.onError),
+        .success => (colors.primary, colors.onPrimary),
+      };
+
   static void snackShowMessage({
     required BuildContext context,
     required String message,
@@ -14,6 +21,7 @@ class CustomSnackBar {
     GlobalKey? key,
   }) {
     if (!context.mounted) return;
+    final (background, foreground) = _colors(context.colorScheme, type);
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -26,7 +34,9 @@ class CustomSnackBar {
                 .success => Icons.check_circle_outline_rounded,
                 .error => Icons.error,
               },
-              color: Theme.of(context).colorScheme.surface,
+              color: context.isDarkMode
+                  ? foreground
+                  : context.colorScheme.surface,
               size: AppFontSize.iconButton.value,
             ),
             Spacing.sm.horizontal,
@@ -34,7 +44,9 @@ class CustomSnackBar {
               child: Text(
                 message,
                 style: context.textTheme.bodyMedium?.copyWith(
-                  color: context.theme.scaffoldBackgroundColor,
+                  color: context.isDarkMode
+                      ? foreground
+                      : context.theme.scaffoldBackgroundColor,
                 ),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 10,
@@ -42,11 +54,9 @@ class CustomSnackBar {
             ),
           ],
         ),
-        backgroundColor: switch (type) {
-          .error => context.colorScheme.error,
-          .info => context.colorScheme.secondary,
-          .success => context.colorScheme.primary,
-        },
+        backgroundColor: !context.isDarkMode && type == .info
+            ? context.colorScheme.secondary
+            : background,
         duration: duration ?? const Duration(seconds: 5),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -70,6 +80,23 @@ class CustomSnackBar {
     GlobalKey? key,
   }) {
     if (!context.mounted) return;
+    final colors = context.colorScheme;
+    final (background, onBackground) = _colors(colors, type);
+    final custom = switch (type) {
+      .info => infoColor,
+      .error => errorColor,
+      .success => successColor,
+    };
+    final foreground =
+        style?.color ??
+        (!context.isDarkMode
+            ? (type == .info ? Colors.black : Colors.white)
+            : (custom == null
+                  ? onBackground
+                  : ThemeData.estimateBrightnessForColor(custom) ==
+                        colors.brightness
+                  ? colors.onSurface
+                  : colors.surface));
     FToast().removeQueuedCustomToasts();
     FToast()
         .init(context)
@@ -92,11 +119,15 @@ class CustomSnackBar {
           },
           child: CustomCard(
             key: key ?? ValueKey('Toast_${context.hashCode}'),
-            color: switch (type) {
-              .info => infoColor ?? Color(0xFFF79009),
-              .error => errorColor ?? Color(0xFFB42318),
-              .success => successColor ?? Color(0xFF027A48),
-            },
+            color:
+                custom ??
+                (context.isDarkMode
+                    ? background
+                    : switch (type) {
+                        .info => const Color(0xFFF79009),
+                        .error => const Color(0xFFB42318),
+                        .success => const Color(0xFF027A48),
+                      }),
             constraints: BoxConstraints(maxWidth: ScreenSizeType.phone.width),
             shaddow: [context.theme.shadowLightmodeLevel0],
             borderRadius: context.theme.borderRadiusSM,
@@ -110,37 +141,24 @@ class CustomSnackBar {
                     .success => Icons.check_circle_outline_rounded,
                   },
                   size: AppFontSize.iconButton.value,
-                  color:
-                      style?.color ??
-                      switch (type) {
-                        .info => Colors.black,
-                        _ => Colors.white,
-                      },
+                  color: foreground,
                 ),
                 Spacing.xs.horizontal,
                 Expanded(
                   child: Text(
                     message,
-                    style:
-                        style ??
-                        context.textTheme.bodyMedium?.copyWith(
-                          color: switch (type) {
-                            .info => Colors.black,
-                            _ => Colors.white,
-                          },
-                        ),
+                    style: !context.isDarkMode && style != null
+                        ? style
+                        : (style ?? context.textTheme.bodyMedium)?.copyWith(
+                            color: foreground,
+                          ),
                   ),
                 ),
                 if (showClose) ...[
                   Spacing.xs.horizontal,
                   CustomButton.icon(
                     icon: Icons.close,
-                    iconColor:
-                        style?.color ??
-                        switch (type) {
-                          .info => Colors.black,
-                          _ => Colors.white,
-                        },
+                    iconColor: foreground,
                     type: .noShape,
                     heightType: .small,
                     onPressed: FToast().removeQueuedCustomToasts,

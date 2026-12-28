@@ -61,7 +61,7 @@ class DashedRect extends StatelessWidget {
     this.dashWidth = 5.0,
     this.strokeWidth = 1.0,
     this.borderRadius = .zero,
-    this.borderColor = Colors.black,
+    this.borderColor,
     this.concaveRadius = const ConcaveRadius(),
   });
 
@@ -91,7 +91,11 @@ class DashedRect extends StatelessWidget {
         dashGap: dashGap,
         dashWidth: dashWidth,
         elevation: elevation,
-        borderColor: borderColor,
+        borderColor:
+            borderColor ??
+            (Theme.of(context).brightness == Brightness.light
+                ? Colors.black
+                : Theme.of(context).colorScheme.outline),
         shadowColor: shadowColor,
         strokeWidth: strokeWidth,
         borderRadius: borderRadius,
@@ -127,7 +131,7 @@ class _CouponDashedRectPainter extends CustomPainter {
   final double dashGap;
   final double dashWidth;
   final double elevation;
-  final Color? borderColor;
+  final Color borderColor;
   final Color? shadowColor;
   final double strokeWidth;
   final BorderRadius borderRadius;
@@ -145,7 +149,7 @@ class _CouponDashedRectPainter extends CustomPainter {
     // Draw dashed border
     final paint = Paint()
       ..strokeWidth = strokeWidth
-      ..color = borderColor ?? Colors.black
+      ..color = borderColor
       ..style = .stroke;
 
     final dashedPath = _createDashedPath(path);

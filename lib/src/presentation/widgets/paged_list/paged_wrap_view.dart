@@ -157,7 +157,7 @@ class _PagedListViewState<E, S> extends State<PagedWrapView<E, S>> {
           refreshLogo: widget.refreshLogo,
           child: RawScrollbar(
             padding: .zero,
-            thumbColor: context.colorScheme.primary,
+            thumbColor: context.actionForeground,
             radius: context.theme.borderRadiusXLG.bottomLeft,
             thickness: widget.thickness ?? (kIsWeb ? 0 : null),
             controller: widget.parentScrollController == null

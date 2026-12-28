@@ -107,7 +107,11 @@ class CustomRequestError extends StatelessWidget {
                               message!,
                               textAlign: .center,
                               style: context.textTheme.labelMedium?.copyWith(
-                                color: Colors.grey,
+                                color:
+                                    (Theme.of(context).brightness ==
+                                        Brightness.light
+                                    ? Colors.grey
+                                    : context.colorScheme.onSurfaceVariant),
                               ),
                             ),
                           ),
