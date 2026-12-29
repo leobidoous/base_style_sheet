@@ -142,7 +142,11 @@ class _CustomPdfViewState extends State<CustomPdfView>
           },
           child: SafeArea(
             child: Theme(
-              data: context.theme.copyWith(),
+              data: context.theme.copyWith(
+                colorScheme: context.colorScheme.copyWith(
+                  primary: context.actionForeground,
+                ),
+              ),
               child: Builder(
                 builder: (context) {
                   if (widget.url != null) {

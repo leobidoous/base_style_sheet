@@ -30,11 +30,10 @@ class _PinBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = context.textTheme.bodyLarge?.copyWith(
-      fontSize: context.isDarkMode
-          ? fontSize
-          : context.textTheme.bodyLarge?.fontSize,
+      fontSize: fontSize,
       fontWeight: context.textTheme.fontWeightMedium,
-      color: context.isDarkMode
+      // No dark o cinza fixo some no fundo escuro: usa a cor do texto.
+      color: context.theme.brightness == Brightness.dark
           ? context.colorScheme.onSurface
           : const Color(0xFF4E4B59),
     );
@@ -50,22 +49,20 @@ class _PinBox extends StatelessWidget {
       content = FadeTransition(
         key: const ValueKey('cursor'),
         opacity: cursor,
-        child: !context.isDarkMode
-            ? const Text('|')
-            : Container(
-                width: 2,
-                height: fontSize,
-                decoration: BoxDecoration(
-                  color: context.actionForeground,
-                  borderRadius: .circular(1),
-                ),
-              ),
+        child: Container(
+          width: 2,
+          height: fontSize,
+          decoration: BoxDecoration(
+            color: context.colorScheme.primary,
+            borderRadius: .circular(1),
+          ),
+        ),
       );
     } else {
       content = Text(
         hint,
         key: const ValueKey('hint'),
-        style: style?.copyWith(color: context.colorScheme.onSurfaceVariant),
+        style: style?.copyWith(color: Colors.grey.shade400),
       );
     }
 
@@ -77,11 +74,7 @@ class _PinBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: fillColor ?? context.colorScheme.surface,
         border: .fromBorderSide(borderSide),
-        borderRadius:
-            borderRadius ??
-            (context.isDarkMode
-                ? context.theme.borderRadiusXLG
-                : context.theme.borderRadiusXSM),
+        borderRadius: borderRadius ?? context.theme.borderRadiusXLG,
       ),
       child: AnimatedSwitcher(duration: Durations.short3, child: content),
     );
@@ -98,19 +91,13 @@ extension on _CustomPinFieldState {
   }
 
   BorderSide _borderSide(int index) {
-    final base =
-        widget.borderSide ??
-        BorderSide(
-          color: context.isDarkMode
-              ? context.colorScheme.outline
-              : Colors.grey.shade300,
-        );
+    final base = widget.borderSide ?? const BorderSide(color: Colors.grey);
     if (_hasError) {
       return base.copyWith(color: context.colorScheme.error, width: 1);
     }
     if (_isActive(index)) {
-      return base.copyWith(color: context.actionForeground, width: 1);
+      return base.copyWith(color: context.colorScheme.primary, width: 1);
     }
-    return base;
+    return base.copyWith(width: widget.borderSide?.width ?? .5);
   }
 }

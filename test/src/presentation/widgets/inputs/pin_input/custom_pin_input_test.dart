@@ -30,7 +30,7 @@ void main() {
           brightness == Brightness.dark
               ? colors.onSurface
               : const Color(0xFF4E4B59),
-          colors.onSurfaceVariant,
+          Colors.grey.shade400,
         ]),
       );
     });
