@@ -48,26 +48,12 @@ class _DropdownList<T> extends StatelessWidget {
           padding: padding ?? .all(Spacing.sm.value),
         );
       },
-      newPageProgressIndicatorBuilder: (context) {
-        return Padding(
-          padding:
-              padding ??
-              .symmetric(
-                horizontal: Spacing.sm.value,
-                vertical: Spacing.xs.value,
-              ),
-          child: Column(
-            children: [
-              CustomLoading(
-                height: AppFontSize.iconButton.value,
-                width: AppFontSize.iconButton.value,
-              ),
-              Text('Buscando...', style: context.textTheme.bodyMedium),
-            ],
-          ),
-        );
-      },
+      newPageProgressIndicatorBuilder: (_) =>
+          _SearchingIndicator(padding: padding),
       firstPageProgressIndicatorBuilder: (_) {
+        if (context.isDarkMode) {
+          return _SearchingIndicator(padding: padding);
+        }
         return ListView.separated(
           itemCount: 5,
           shrinkWrap: true,
@@ -140,7 +126,7 @@ class _DropdownList<T> extends StatelessWidget {
                         ? itemSelectedStyle ??
                               context.textTheme.bodyMedium?.copyWith(
                                 fontSize: fontSize,
-                                color: context.colorScheme.primary,
+                                color: context.actionForeground,
                                 fontWeight: AppFontWeight.bold.value,
                               )
                         : itemStyle ?? context.textTheme.bodyMedium,
@@ -149,6 +135,30 @@ class _DropdownList<T> extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _SearchingIndicator extends StatelessWidget {
+  const _SearchingIndicator({required this.padding});
+
+  final EdgeInsets? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding:
+          padding ??
+          .symmetric(horizontal: Spacing.sm.value, vertical: Spacing.xs.value),
+      child: Column(
+        children: [
+          CustomLoading(
+            height: AppFontSize.iconButton.value,
+            width: AppFontSize.iconButton.value,
+          ),
+          Text('Buscando...', style: context.textTheme.bodyMedium),
+        ],
+      ),
     );
   }
 }

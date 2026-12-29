@@ -24,21 +24,23 @@ class CustomShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // No dark o cardColor é igual ao fundo; usa cinzas um pouco mais claros
-    // que a superfície para o esqueleto aparecer.
-    final isDark = context.theme.brightness == .dark;
+    final theme = context.theme;
+    final scheme = theme.colorScheme;
+    final base =
+        baseColor ??
+        (context.isDarkMode
+            ? scheme.surfaceContainerHigh
+            : theme.cardColor.withValues(alpha: .5));
     return Shimmer.fromColors(
+      baseColor: base,
       highlightColor:
           highlightColor ??
-          (isDark ? const Color(0xFF48484A) : context.theme.cardColor),
-      baseColor:
-          baseColor ??
-          (isDark
-              ? const Color(0xFF2C2C2E)
-              : context.theme.cardColor.withValues(alpha: .5)),
+          (context.isDarkMode
+              ? Color.lerp(base, scheme.outlineVariant, .2)!
+              : theme.cardColor),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: context.colorScheme.surface,
+          color: scheme.surface,
           borderRadius: borderRadius ?? AppThemeBase.borderRadiusXSM,
         ),
         child: SizedBox(width: width, height: height),

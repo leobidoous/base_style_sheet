@@ -13,7 +13,9 @@ class BottomSheetDragIcon extends StatelessWidget {
       padding: .only(top: Spacing.xs.value),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: context.colorScheme.primaryContainer,
+          color:
+              context.brandTheme?.foreground ??
+              context.colorScheme.primaryContainer,
           borderRadius: context.theme.borderRadiusMD,
         ),
         child: SizedBox(

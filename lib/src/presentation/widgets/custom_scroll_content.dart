@@ -83,7 +83,7 @@ class _CustomScrollContentState extends State<CustomScrollContent> {
             _ => 10,
           },
           controller: _scrollController,
-          thumbColor: context.colorScheme.primary,
+          thumbColor: context.actionForeground,
           radius: context.theme.borderRadiusXLG.bottomLeft,
           child: scroll,
         );

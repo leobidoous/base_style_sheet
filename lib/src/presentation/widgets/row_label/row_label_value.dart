@@ -25,6 +25,7 @@ class RowLabelValue extends StatelessWidget {
     this.flexValue = 6,
     this.tooltipIconColor,
     this.mainAxisAlignment,
+    this.stackValue = false,
     this.isAllBold = false,
     this.crossAxisAlignment,
     this.isLabelBold = false,
@@ -36,6 +37,7 @@ class RowLabelValue extends StatelessWidget {
   final String value;
   final int? flexLabel;
   final int? flexValue;
+  final bool stackValue;
   final bool isAllBold;
   final bool isLabelBold;
   final bool isValueBold;
@@ -64,6 +66,32 @@ class RowLabelValue extends StatelessWidget {
           fontWeight: AppFontWeight.bold.value,
         );
 
+    if (stackValue) {
+      return Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        children: [
+          labelWidget ??
+              Text(
+                label,
+                style:
+                    labelStyle ??
+                    (isAllBold || isLabelBold
+                        ? defaultStyleBold
+                        : defaultStyle),
+              ),
+          valueWidget ??
+              Text(
+                value,
+                style:
+                    valueStyle ??
+                    (isAllBold || isValueBold
+                        ? defaultStyleBold
+                        : defaultStyle),
+              ),
+        ],
+      );
+    }
     return Row(
       mainAxisSize: .min,
       spacing: Spacing.xs.value,

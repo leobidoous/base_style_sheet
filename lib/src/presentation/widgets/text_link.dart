@@ -37,7 +37,9 @@ class TextLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: !isLoading && isEnabled && onTap != null ? 1 : .5,
+      opacity: !isLoading && isEnabled && onTap != null
+          ? 1
+          : context.disabledOpacity,
       child: Semantics(
         button: true,
         child: InkWell(

@@ -32,7 +32,7 @@ class CustomCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: isEnabled ? 1 : .5,
+      opacity: isEnabled ? 1 : context.disabledOpacity,
       child: Semantics(
         button: onTap != null,
         child: InkWell(
@@ -50,7 +50,9 @@ class CustomCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? context.colorScheme.primary
-                      : color ?? context.colorScheme.surface,
+                      : color ??
+                            context.brandTheme?.card ??
+                            context.colorScheme.surface,
                   border:
                       border ??
                       .all(

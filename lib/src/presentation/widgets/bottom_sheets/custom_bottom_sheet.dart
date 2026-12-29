@@ -37,7 +37,7 @@ class CustomBottomSheet {
       backgroundColor: Colors.transparent,
       isScrollControlled: isScrollControlled,
       routeSettings: RouteSettings(name: routeName ?? '/${child.runtimeType}/'),
-      barrierColor: Colors.black.withValues(alpha: 0.8),
+      barrierColor: context.colorScheme.scrim.withValues(alpha: 0.8),
       shape: RoundedRectangleBorder(
         borderRadius: .only(
           topLeft: context.theme.borderRadiusMD.topLeft,
@@ -106,7 +106,7 @@ class _CustomBottomSheetState extends State<_CustomBottomSheet> {
     color:
         widget.backgroundColor ??
         (context.isDarkMode
-            ? context.theme.scaffoldBackgroundColor
+            ? context.brandTheme?.card ?? context.theme.scaffoldBackgroundColor
             : context.colorScheme.surface),
     boxShadow: [
       BoxShadow(

@@ -3,6 +3,7 @@ library;
 export 'package:auto_size_text/auto_size_text.dart';
 export 'package:base_style_sheet/src/core/themes/app_theme_base.dart';
 export 'package:base_style_sheet/src/core/themes/app_theme_factory.dart';
+export 'package:base_style_sheet/src/core/themes/brand_theme.dart';
 export 'package:base_style_sheet/src/core/themes/responsive/responsive_extension.dart';
 export 'package:base_style_sheet/src/core/themes/responsive/size_config.dart';
 export 'package:base_style_sheet/src/core/themes/spacing/spacing.dart';

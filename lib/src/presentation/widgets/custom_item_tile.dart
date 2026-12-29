@@ -28,7 +28,9 @@ class CustomItemTile extends StatelessWidget {
               style: context.textTheme.bodyMedium?.copyWith(
                 fontFamily: context.textTheme.primaryFontFamily,
                 fontWeight: AppFontWeight.medium.value,
-                color: Colors.grey,
+                color: (Theme.of(context).brightness == Brightness.light
+                    ? Colors.grey
+                    : context.colorScheme.onSurfaceVariant),
               ),
             ),
           ),

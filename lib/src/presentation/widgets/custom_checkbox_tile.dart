@@ -73,7 +73,7 @@ class CustomCheckboxTile<T> extends StatelessWidget {
           border: .all(
             width: 1,
             color: isSelected
-                ? context.colorScheme.primary
+                ? context.actionForeground
                 : context.colorScheme.onSurface.withValues(alpha: .75),
           ),
           borderRadius: context.theme.borderRadiusXSM,
@@ -82,7 +82,7 @@ class CustomCheckboxTile<T> extends StatelessWidget {
         child: isSelected
             ? Icon(
                 Icons.check_rounded,
-                color: context.colorScheme.surface,
+                color: context.onBrandFill,
                 size: const Spacing(1.5).value,
               )
             : null,

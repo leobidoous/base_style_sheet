@@ -463,8 +463,12 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>>
             color: widget.isEnabled ? context.colorScheme.surface : null,
             borderRadius: _borderRadius,
             border: .all(
-              color: hasError ? context.colorScheme.error : Colors.grey,
-              width: widget.isEnabled ? .5 : .25,
+              color: hasError
+                  ? context.colorScheme.error
+                  : context.isDarkMode
+                  ? context.colorScheme.outline
+                  : AppThemeBase.inputBorder,
+              width: context.isDarkMode ? 1 : (widget.isEnabled ? .5 : .25),
             ),
           ),
       child: ConstrainedBox(
@@ -552,7 +556,12 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>>
           BoxDecoration(
             borderRadius: _borderRadius,
             color: context.colorScheme.surface,
-            border: .all(color: Colors.grey, width: .5),
+            border: .all(
+              color: context.isDarkMode
+                  ? context.colorScheme.outline
+                  : AppThemeBase.inputBorder,
+              width: context.isDarkMode ? 1 : .5,
+            ),
           ),
       onChanged: (item) => _onChangedItem(context, item),
     );

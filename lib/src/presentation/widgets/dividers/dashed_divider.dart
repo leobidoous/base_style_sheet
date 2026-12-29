@@ -24,7 +24,11 @@ class DashedDivider extends StatelessWidget {
             strokeWidth: height,
             lineSize: width ?? constrains.maxWidth,
             direction: direction,
-            color: color,
+            color:
+                color ??
+                (Theme.of(context).brightness == Brightness.light
+                    ? Colors.grey
+                    : Theme.of(context).colorScheme.outline),
           ),
         );
       },
@@ -37,17 +41,17 @@ class _LineDashedPainter extends CustomPainter {
     required this.strokeWidth,
     required this.lineSize,
     this.direction = Axis.horizontal,
-    this.color,
+    required this.color,
   });
   final double lineSize;
   final double strokeWidth;
   final Axis direction;
-  final Color? color;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     var paint = Paint()
-      ..color = color ?? Colors.grey
+      ..color = color
       ..strokeWidth = strokeWidth;
     var dashWidth = 5;
     var dashSpace = 5;
@@ -77,5 +81,9 @@ class _LineDashedPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_LineDashedPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.direction != direction ||
+      oldDelegate.lineSize != lineSize ||
+      oldDelegate.strokeWidth != strokeWidth;
 }

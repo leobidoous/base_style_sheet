@@ -54,6 +54,9 @@ extension ThemeDataExtension on ThemeData {
   double get opacityLevelSemiTransparent =>
       AppThemeBase.opacityLevelSemiTransparent;
 
+  Color get cardOutline => brightness == Brightness.dark
+      ? colorScheme.outlineVariant
+      : shadowLightmodeLevel0.color;
   BoxShadow get shadowLightmodeLevel0 => AppThemeBase.shadowLightmodeLevel0;
   BoxShadow get shadowLightmodeLevel1 => AppThemeBase.shadowLightmodeLevel1;
   BoxShadow get shadowLightmodeLevel2 => AppThemeBase.shadowLightmodeLevel2;

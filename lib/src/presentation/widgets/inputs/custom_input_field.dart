@@ -68,7 +68,6 @@ class CustomInputField extends StatefulWidget {
 
   final List<String? Function(String?)>? validators;
 
-  /// Sobrescreve o estilo do texto digitado (mesclado ao padrão).
   final TextStyle? textStyle;
   final Color? cursorColor;
   final bool? showCursor;
@@ -222,6 +221,9 @@ class _CustomInputFieldState extends State<CustomInputField> {
 
   @override
   Widget build(BuildContext context) {
+    final inputBorder = context.isDarkMode
+        ? context.colorScheme.outline
+        : AppThemeBase.inputBorder;
     final child = KeyedSubtree(
       key: _inputKey,
       child: Column(
@@ -234,8 +236,9 @@ class _CustomInputFieldState extends State<CustomInputField> {
           ],
           Flexible(
             child: Opacity(
-              opacity: widget.isEnabled ? 1 : .5,
+              opacity: widget.isEnabled ? 1 : context.disabledOpacity,
               child: TextFormField(
+                keyboardAppearance: Theme.of(context).brightness,
                 onTap: widget.onTap,
                 focusNode: _inputFocus,
                 enabled: widget.isEnabled,
@@ -282,9 +285,11 @@ class _CustomInputFieldState extends State<CustomInputField> {
                             .withValues(alpha: .75),
                   hintStyle: context.textTheme.bodyMedium?.copyWith(
                     fontWeight: AppFontWeight.normal.value,
-                    color: context.textTheme.bodyMedium?.color?.withValues(
-                      alpha: .75,
-                    ),
+                    color: context.isDarkMode
+                        ? context.colorScheme.onSurfaceVariant
+                        : context.textTheme.bodyMedium?.color?.withValues(
+                            alpha: .75,
+                          ),
                     fontSize: _fontSize,
                   ),
                   labelStyle: context.textTheme.titleMedium?.copyWith(
@@ -324,10 +329,14 @@ class _CustomInputFieldState extends State<CustomInputField> {
                   floatingLabelBehavior: widget.floatingLabelBehavior,
                   focusedErrorBorder: _border(context.colorScheme.error),
                   errorBorder: _border(context.colorScheme.error),
-                  disabledBorder: _border(Colors.grey),
-                  enabledBorder: _border(Colors.grey),
-                  focusedBorder: _border(Colors.grey),
-                  border: _border(Colors.grey),
+                  disabledBorder: _border(inputBorder),
+                  enabledBorder: _border(inputBorder),
+                  focusedBorder: _border(
+                    context.isDarkMode
+                        ? context.primaryForeground
+                        : inputBorder,
+                  ),
+                  border: _border(inputBorder),
                   alignLabelWithHint: true,
                 ),
                 onChanged: widget.onChanged,
@@ -347,7 +356,9 @@ class _CustomInputFieldState extends State<CustomInputField> {
   InputBorder _border(Color color) {
     return OutlineInputBorder(
       borderRadius: widget.borderRadius ?? context.theme.borderRadiusXLG,
-      borderSide: widget.borderSide ?? BorderSide(color: color, width: .5),
+      borderSide:
+          widget.borderSide ??
+          BorderSide(color: color, width: context.isDarkMode ? 1 : .5),
     );
   }
 }

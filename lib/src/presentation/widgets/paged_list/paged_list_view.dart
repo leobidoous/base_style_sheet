@@ -170,7 +170,7 @@ class _PagedListViewState<E, S> extends State<PagedListView<E, S>> {
 
         final child = RawScrollbar(
           padding: .zero,
-          thumbColor: context.colorScheme.primary,
+          thumbColor: context.actionForeground,
           radius: context.theme.borderRadiusXLG.bottomLeft,
           thickness: switch (defaultTargetPlatform) {
             .android => widget.thickness,

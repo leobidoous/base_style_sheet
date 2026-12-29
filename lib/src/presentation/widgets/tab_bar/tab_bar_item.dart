@@ -55,7 +55,9 @@ class _TabBarItemState extends State<TabBarItem>
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: widget.selected ? 1 : .5,
+      opacity: widget.selected || context.isDarkMode
+          ? 1
+          : context.disabledOpacity,
       child: Column(
         mainAxisSize: .min,
         crossAxisAlignment: .start,
@@ -63,7 +65,7 @@ class _TabBarItemState extends State<TabBarItem>
           Text(
             widget.title,
             style: context.textTheme.titleSmall?.copyWith(
-              color: widget.selected ? context.colorScheme.primary : null,
+              color: widget.selected ? context.actionForeground : null,
               fontSize: AppFontSize.bodyLarge.value,
               fontWeight: widget.selected ? AppFontWeight.bold.value : null,
             ),
@@ -72,8 +74,10 @@ class _TabBarItemState extends State<TabBarItem>
             duration: duration,
             decoration: BoxDecoration(
               color: widget.selected
-                  ? context.colorScheme.primary
-                  : Colors.grey,
+                  ? context.actionForeground
+                  : (Theme.of(context).brightness == Brightness.light
+                        ? Colors.grey
+                        : context.colorScheme.outline),
               borderRadius: context.theme.borderRadiusXSM,
             ),
             margin: .only(top: Spacing.xxs.value),
